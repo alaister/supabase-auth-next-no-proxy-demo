@@ -1,11 +1,12 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Suspense } from 'react'
 
-export default async function Page({
-  searchParams,
+async function ErrorDisplay({
+  errorPromise,
 }: {
-  searchParams: Promise<{ error: string }>;
+  errorPromise: Promise<string>
 }) {
-  const params = await searchParams;
+  const errorMessage = await errorPromise
 
   return (
     <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
@@ -18,9 +19,9 @@ export default async function Page({
               </CardTitle>
             </CardHeader>
             <CardContent>
-              {params?.error ? (
+              {errorMessage ? (
                 <p className="text-sm text-muted-foreground">
-                  Code error: {params.error}
+                  Code error: {errorMessage}
                 </p>
               ) : (
                 <p className="text-sm text-muted-foreground">
@@ -32,5 +33,18 @@ export default async function Page({
         </div>
       </div>
     </div>
-  );
+  )
+}
+
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ error: string }>
+}) {
+  const errorPromise = searchParams.then((params) => params.error)
+  return (
+    <Suspense>
+      <ErrorDisplay errorPromise={errorPromise} />
+    </Suspense>
+  )
 }
